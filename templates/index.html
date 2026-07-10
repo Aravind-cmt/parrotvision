@@ -1,0 +1,215 @@
+{% extends "layout.html" %}
+{% block title %}Parrot Species Detection Using YOLOv8n{% endblock %}
+
+{% block content %}
+
+<!-- ============================= HERO SECTION ============================= -->
+<header id="hero" class="hero-section d-flex align-items-center">
+  <div class="hero-overlay"></div>
+  <div class="container position-relative text-center text-white">
+    <span class="badge hero-badge mb-3"><i class="bi bi-cpu"></i> YOLOv8n &middot; Real-Time Detection</span>
+    <h1 class="hero-title">Parrot Species Detection <br class="d-none d-md-block">Using YOLOv8n</h1>
+    <p class="hero-subtitle mx-auto">
+      Identify parrot species instantly from a photo or live camera feed &mdash;
+      powered by a custom-trained YOLOv8n deep learning model, built to support
+      birdwatchers, researchers, and wildlife conservationists.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+      <a href="#detect" class="btn btn-gradient btn-lg" id="heroUploadBtn">
+        <i class="bi bi-upload"></i> Upload Image
+      </a>
+      <a href="#detect" class="btn btn-outline-light-custom btn-lg" id="heroCameraBtn">
+        <i class="bi bi-camera-fill"></i> Open Camera
+      </a>
+      <a href="#detect" class="btn btn-ghost btn-lg">
+        <i class="bi bi-search"></i> Detect Now
+      </a>
+    </div>
+  </div>
+  <div class="hero-scroll-cue">
+    <i class="bi bi-chevron-double-down"></i>
+  </div>
+</header>
+
+<!-- ============================= ABOUT PARROTS SECTION ============================= -->
+<section id="about" class="section about-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="eyebrow">About Parrots</span>
+      <h2 class="section-title">Why Parrot Species Matter</h2>
+      <p class="section-subtitle mx-auto">
+        A quick primer on parrots and why identifying their species accurately
+        is important for science, conservation, and AI-driven wildlife monitoring.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="info-card h-100">
+          <div class="info-icon"><i class="bi bi-feather"></i></div>
+          <h5>What Are Parrots?</h5>
+          <p>Parrots are colorful, highly intelligent birds belonging to the order
+             Psittaciformes, recognized by their curved beaks, strong grip, and
+             remarkable ability to mimic sounds and human speech.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="info-card h-100">
+          <div class="info-icon"><i class="bi bi-diagram-3"></i></div>
+          <h5>Number of Species</h5>
+          <p>There are over <strong>350 recognized parrot species</strong> worldwide,
+             ranging from tiny lovebirds to large macaws, distributed mainly across
+             tropical and subtropical regions.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="info-card h-100">
+          <div class="info-icon"><i class="bi bi-search"></i></div>
+          <h5>Why Species Identification Matters</h5>
+          <p>Accurate species identification helps researchers track population
+             health, detect illegal trade of endangered birds, and guide targeted
+             conservation efforts.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="info-card h-100">
+          <div class="info-icon"><i class="bi bi-tree"></i></div>
+          <h5>Conservation Importance</h5>
+          <p>Nearly a third of parrot species are threatened by habitat loss and
+             poaching. Fast, reliable identification supports monitoring programs
+             that protect vulnerable populations.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="info-card h-100">
+          <div class="info-icon"><i class="bi bi-binoculars"></i></div>
+          <h5>AI in Wildlife Monitoring</h5>
+          <p>AI-powered computer vision enables continuous, non-invasive monitoring
+             of wildlife &mdash; automatically detecting and logging species from
+             camera traps, drones, and mobile devices.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="info-card h-100">
+          <div class="info-icon"><i class="bi bi-lightning-charge"></i></div>
+          <h5>Why YOLOv8n?</h5>
+          <p>YOLOv8n is lightweight and fast, making real-time bird detection
+             possible even on modest hardware &mdash; ideal for field research and
+             live camera applications.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= DETECT SECTION ============================= -->
+<section id="detect" class="section detect-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="eyebrow">Try It Now</span>
+      <h2 class="section-title">Detect a Parrot Species</h2>
+      <p class="section-subtitle mx-auto">
+        Upload a photo or use your live camera. YOLOv8n will locate every parrot
+        in the frame and identify its species with a confidence score.
+      </p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+
+      <!-- Upload Card -->
+      <div class="col-lg-5">
+        <div class="detect-card h-100">
+          <div class="detect-card-icon"><i class="bi bi-cloud-upload"></i></div>
+          <h4>Upload an Image</h4>
+          <p class="text-muted">Choose a clear photo of a parrot (PNG, JPG, JPEG, WEBP).</p>
+
+          <form action="{{ url_for('predict') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+            <div class="upload-dropzone" id="dropZone">
+              <input type="file" name="image" id="imageInput" accept=".png,.jpg,.jpeg,.webp" hidden required>
+              <div id="dropZoneContent">
+                <i class="bi bi-image display-5 mb-2"></i>
+                <p class="mb-1 fw-semibold">Drag & drop an image here</p>
+                <p class="text-muted small mb-0">or click to browse</p>
+              </div>
+              <img id="imagePreview" class="img-fluid rounded-3 d-none" alt="Preview">
+            </div>
+            <button type="submit" class="btn btn-gradient w-100 mt-3" id="detectUploadBtn" disabled>
+              <i class="bi bi-search"></i> Detect
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Camera Card -->
+      <div class="col-lg-5">
+        <div class="detect-card h-100">
+          <div class="detect-card-icon"><i class="bi bi-camera-video"></i></div>
+          <h4>Use Your Camera</h4>
+          <p class="text-muted">Open your webcam, frame the parrot, and capture a photo.</p>
+
+          <div class="camera-placeholder d-flex flex-column align-items-center justify-content-center">
+            <i class="bi bi-camera display-4 mb-3"></i>
+            <button type="button" class="btn btn-outline-forest w-100" id="openCameraBtn" data-bs-toggle="modal" data-bs-target="#cameraModal">
+              <i class="bi bi-camera-fill"></i> Open Camera
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================= CAMERA MODAL ============================= -->
+<div class="modal fade" id="cameraModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content camera-modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-camera-fill"></i> Live Camera Capture</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" id="closeCameraBtn"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="camera-frame">
+          <video id="videoElement" autoplay playsinline muted class="d-block w-100"></video>
+          <canvas id="canvasElement" class="d-none"></canvas>
+          <img id="capturedPreview" class="d-none w-100" alt="Captured preview">
+        </div>
+        <p class="text-muted small mt-2 mb-0" id="cameraStatusText">Requesting camera access&hellip;</p>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-outline-forest" id="captureBtn">
+          <i class="bi bi-camera"></i> Capture
+        </button>
+        <button type="button" class="btn btn-outline-secondary d-none" id="retakeBtn">
+          <i class="bi bi-arrow-counterclockwise"></i> Retake
+        </button>
+        <button type="button" class="btn btn-gradient d-none" id="detectCameraBtn">
+          <i class="bi bi-search"></i> Detect
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden form used to POST the captured webcam frame to Flask -->
+<form action="{{ url_for('camera_predict') }}" method="POST" id="cameraForm" class="d-none">
+  <input type="hidden" name="image_data" id="cameraImageData">
+</form>
+
+<!-- ============================= LOADING OVERLAY ============================= -->
+<div id="loadingOverlay" class="loading-overlay d-none">
+  <div class="loading-box">
+    <div class="spinner-border" role="status"></div>
+    <p class="mt-3 mb-0">Running YOLOv8n detection&hellip;</p>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  {% if model_error %}
+    console.warn("Model warning: {{ model_error }}");
+  {% endif %}
+</script>
+{% endblock %}
